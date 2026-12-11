@@ -251,10 +251,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Create a single Axios instance with `baseURL` from `VITE_API_BASE_URL` (default `/api/v1`) and JSON headers.
-- [ ] Request interceptor: attach `Authorization: Bearer <token>` only when a non-expired token exists.
-- [ ] Response interceptor: pass through successes; normalize errors via `utils/api_errors`.
-- [ ] On `401` (excluding the login call) clear the token and emit a `session-expired` event; expose an `onSessionExpired` subscription used by `AuthContext`.
+- [x] Create a single Axios instance with `baseURL` from `VITE_API_BASE_URL` (default `/api/v1`) and JSON headers.
+- [x] Request interceptor: attach `Authorization: Bearer <token>` only when a non-expired token exists.
+- [x] Response interceptor: pass through successes; normalize errors via `utils/api_errors`.
+- [x] On `401` (excluding the login call) clear the token and emit a `session-expired` event; expose an `onSessionExpired` subscription used by `AuthContext`.
 
 **Done when:**
 
