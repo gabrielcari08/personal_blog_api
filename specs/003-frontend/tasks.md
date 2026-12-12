@@ -383,10 +383,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Expose `{ session, user, isAuthenticated, isAdmin, login, register, loginError, isSubmitting }` from `AuthContext`.
-- [ ] `login` returns `{ global }` on invalid credentials (single generic message) and `{ fieldErrors }` on 400.
-- [ ] `register` returns `{ fieldErrors }` for 400/409 and a success signal for navigation to login.
-- [ ] Test each return branch with MSW-backed services.
+- [x] Expose `{ session, user, isAuthenticated, isAdmin, login, register, loginError, isSubmitting }` from `AuthContext`.
+- [x] `login` returns `{ global }` on invalid credentials (single generic message) and `{ fieldErrors }` on 400.
+- [x] `register` returns `{ fieldErrors }` for 400/409 and a success signal for navigation to login.
+- [x] Test each return branch with MSW-backed services.
 
 **Done when:**
 
