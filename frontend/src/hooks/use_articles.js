@@ -2,12 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useToast } from "../context/ToastContext.jsx";
 import * as article_service from "../services/article_service.js";
-import {
-  ARTICLE_DELETED,
-  ARTICLE_NOT_FOUND,
-  FORBIDDEN,
-  GENERIC_ERROR,
-} from "../utils/messages.js";
+import { ARTICLE_DELETED, ARTICLE_NOT_FOUND, FORBIDDEN, GENERIC_ERROR } from "../utils/messages.js";
 
 /**
  * Carga la lista pública de artículos con estados de carga y error (BR-17).

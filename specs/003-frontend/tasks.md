@@ -750,9 +750,9 @@ Conventions:
 
 **Steps:**
 
-- [ ] Add MSW handlers for public list/single and authenticated create/update/delete.
-- [ ] Test: public list renders without a token in backend order; create shows `ARTICLE_CREATED` and the item appears; edit shows `ARTICLE_UPDATED` with history unchanged; delete removes with no confirmation dialog and shows `ARTICLE_DELETED`.
-- [ ] Test: a non-owner USER sees no controls and a direct edit gets a 403 permission error; an ADMIN manages another user's article.
+- [x] Add MSW handlers for public list/single and authenticated create/update/delete.
+- [x] Test: public list renders without a token in backend order; create shows `ARTICLE_CREATED` and the item appears; edit shows `ARTICLE_UPDATED` with history unchanged; delete removes with no confirmation dialog and shows `ARTICLE_DELETED`.
+- [x] Test: a non-owner USER sees no controls and a direct edit gets a 403 permission error; an ADMIN manages another user's article.
 
 **Done when:**
 
@@ -771,9 +771,9 @@ Conventions:
 
 **Steps:**
 
-- [ ] Add MSW handlers for `GET /users` and `PATCH /users/{id}/role`.
-- [ ] Test: a non-admin is redirected away from `/admin` and sees no entry point; an admin lists users and promotes a `USER`, seeing the role update and `USER_PROMOTED`.
-- [ ] Test: a 403 from promote shows a clear permission error and leaves the row unchanged.
+- [x] Add MSW handlers for `GET /users` and `PATCH /users/{id}/role`.
+- [x] Test: a non-admin is redirected away from `/admin` and sees no entry point; an admin lists users and promotes a `USER`, seeing the role update and `USER_PROMOTED`.
+- [x] Test: a 403 from promote shows a clear permission error and leaves the row unchanged.
 
 **Done when:**
 
@@ -791,11 +791,11 @@ Conventions:
 
 **Steps:**
 
-- [ ] Run `npm run lint` and `npm run format -- --check` with zero errors.
-- [ ] Run the full suite: `npm run test -- --run` passes (unit + component + integration).
-- [ ] Run `npm run build` successfully.
+- [x] Run `npm run lint` and `npm run format -- --check` with zero errors.
+- [x] Run the full suite: `npm run test -- --run` passes (unit + component + integration).
+- [x] Run `npm run build` successfully.
 - [ ] Manually verify: public list needs no session and is most-recent-first with no pagination; author/time are never sent; a non-owner USER gets a 403 on direct edit/delete; an ADMIN manages any article and promotes users; a deleted article disappears; no logout control exists; the theme is dark-only and responsive.
-- [ ] Confirm `spec.md`, `plan.md`, and `tasks.md` are consistent with delivered behavior.
+- [x] Confirm `spec.md`, `plan.md`, and `tasks.md` are consistent with delivered behavior.
 
 **Done when:**
 

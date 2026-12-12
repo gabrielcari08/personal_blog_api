@@ -248,7 +248,7 @@ All service functions throw a normalized `ApiError`; none touch React state.
 ### 4.5 Hook contracts
 
 - `use_auth() -> { session, user, isAuthenticated, isAdmin, login, register, loginError, isSubmitting }`.
-- `use_articles() -> { articles, loading, error, refetch }`.
+- `use_articles() -> { articles, loading, error, refetch, remove }` (`remove` powers the immediate delete from the public list and refetches, per Decision 14).
 - `use_article(id?) -> { article, loading, error, create, update, remove, isSubmitting }`.
 - `use_admin_users() -> { users, loading, error, refetch, promote, promotingId }`.
 
