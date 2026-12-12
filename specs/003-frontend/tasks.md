@@ -408,10 +408,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `Button` with `variant` (`primary|secondary|danger|ghost`), `loading`, `disabled`, and `type`.
-- [ ] Implement `Input` and `Textarea` forwarding `label`, `value`, `onChange`, `error`, `maxLength`.
-- [ ] Implement `FieldError` rendering a message under a field (inline error surface, BR-4).
-- [ ] Test: disabled state when `loading`; error prop renders `FieldError`; variants apply distinct classes.
+- [x] Implement `Button` with `variant` (`primary|secondary|danger|ghost`), `loading`, `disabled`, and `type`.
+- [x] Implement `Input` and `Textarea` forwarding `label`, `value`, `onChange`, `error`, `maxLength`.
+- [x] Implement `FieldError` rendering a message under a field (inline error surface, BR-4).
+- [x] Test: disabled state when `loading`; error prop renders `FieldError`; variants apply distinct classes.
 
 **Done when:**
 
@@ -433,10 +433,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `Spinner` for loading states.
-- [ ] Implement `EmptyState` (`title`, `message`, optional action) and `ErrorState` (`title`, `message`, optional retry).
-- [ ] Implement a generic `Modal` component (available for future use; not used for delete, per BR-11).
-- [ ] Test: each state renders its text; `ErrorState` retry triggers the callback.
+- [x] Implement `Spinner` for loading states.
+- [x] Implement `EmptyState` (`title`, `message`, optional action) and `ErrorState` (`title`, `message`, optional retry).
+- [x] Implement a generic `Modal` component (available for future use; not used for delete, per BR-11).
+- [x] Test: each state renders its text; `ErrorState` retry triggers the callback.
 
 **Done when:**
 
