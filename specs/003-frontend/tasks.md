@@ -615,10 +615,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `use_article(id?)` exposing `{ article, loading, error, create, update, remove, isSubmitting }`.
-- [ ] `ArticleForm` receives `{ initialValues, onSubmit, submitting, fieldErrors }` and renders only title and text (no author/time fields, BR-12); show exact backend messages inline (BR-3).
-- [ ] `ArticleDetail` renders title, text, author label, and time; delete fires immediately with no confirmation dialog (BR-11) and shows a success toast (BR-5).
-- [ ] Test: form shows exact `title`/`text` messages; no author/time inputs exist; delete calls `remove` without any confirm step.
+- [x] Implement `use_article(id?)` exposing `{ article, loading, error, create, update, remove, isSubmitting }`.
+- [x] `ArticleForm` receives `{ initialValues, onSubmit, submitting, fieldErrors }` and renders only title and text (no author/time fields, BR-12); show exact backend messages inline (BR-3).
+- [x] `ArticleDetail` renders title, text, author label, and time; delete fires immediately with no confirmation dialog (BR-11) and shows a success toast (BR-5).
+- [x] Test: form shows exact `title`/`text` messages; no author/time inputs exist; delete calls `remove` without any confirm step.
 
 **Done when:**
 
