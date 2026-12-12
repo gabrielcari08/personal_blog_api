@@ -480,10 +480,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] `ProtectedRoute`: redirect to `/login` with the intended route and `reason=session_expired` when there is no valid session.
-- [ ] `GuestRoute`: redirect authenticated users to `/`.
-- [ ] `RequireAdmin`: redirect a valid non-admin session to `/` without rendering children.
-- [ ] Test: each guard renders children or redirects as specified.
+- [x] `ProtectedRoute`: redirect to `/login` with the intended route and `reason=session_expired` when there is no valid session.
+- [x] `GuestRoute`: redirect authenticated users to `/`.
+- [x] `RequireAdmin`: redirect a valid non-admin session to `/` without rendering children.
+- [x] Test: each guard renders children or redirects as specified.
 
 **Done when:**
 
@@ -502,10 +502,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Render identifier and password fields with inline errors; block submit when required fields are empty.
-- [ ] On submit call `use_auth().login`; show a single generic inline message on 401 (BR-6); show field errors on 400.
-- [ ] Render the session-expired notice when arrived with `reason=session_expired` (BR-9).
-- [ ] Test: empty submit shows required errors; wrong credentials show the generic message; success calls login once.
+- [x] Render identifier and password fields with inline errors; block submit when required fields are empty.
+- [x] On submit call `use_auth().login`; show a single generic inline message on 401 (BR-6); show field errors on 400.
+- [x] Render the session-expired notice when arrived with `reason=session_expired` (BR-9).
+- [x] Test: empty submit shows required errors; wrong credentials show the generic message; success calls login once.
 
 **Done when:**
 
@@ -524,10 +524,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Render username, email, password fields with client validation from `utils/validators` and inline errors.
-- [ ] On submit call `use_auth().register`; map 409 duplicate errors to the matching field and 400 to field errors.
-- [ ] On success navigate to login with the `REGISTER_SUCCESS` confirmation and store no token (BR-7).
-- [ ] Test: invalid lengths/whitespace show inline errors; duplicate username/email map to fields; success navigates to login.
+- [x] Render username, email, password fields with client validation from `utils/validators` and inline errors.
+- [x] On submit call `use_auth().register`; map 409 duplicate errors to the matching field and 400 to field errors.
+- [x] On success navigate to login with the `REGISTER_SUCCESS` confirmation and store no token (BR-7).
+- [x] Test: invalid lengths/whitespace show inline errors; duplicate username/email map to fields; success navigates to login.
 
 **Done when:**
 
