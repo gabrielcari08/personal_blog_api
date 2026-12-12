@@ -638,10 +638,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] `ArticleDetailPage` loads a single article publicly, shows controls only when `can_manage_article`, and handles 404 with `ARTICLE_NOT_FOUND`.
-- [ ] `ArticleCreatePage` (protected) submits via `use_article().create`, shows `ARTICLE_CREATED`, and returns to the list.
-- [ ] `ArticleEditPage` (protected) loads the article, submits via `update`, shows `ARTICLE_UPDATED`, and preserves history (never sends author/time).
-- [ ] Guard direct edit access by ownership in the UI while relying on the backend 403 as the authority.
+- [x] `ArticleDetailPage` loads a single article publicly, shows controls only when `can_manage_article`, and handles 404 with `ARTICLE_NOT_FOUND`.
+- [x] `ArticleCreatePage` (protected) submits via `use_article().create`, shows `ARTICLE_CREATED`, and returns to the list.
+- [x] `ArticleEditPage` (protected) loads the article, submits via `update`, shows `ARTICLE_UPDATED`, and preserves history (never sends author/time).
+- [x] Guard direct edit access by ownership in the UI while relying on the backend 403 as the authority.
 
 **Done when:**
 
@@ -661,10 +661,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `use_admin_users` exposing `{ users, loading, error, refetch, promote, promotingId }` backed by `user_service`.
-- [ ] `UserTable` receives `{ users, onPromote, promotingId }` and lists username, email, and role.
-- [ ] Offer promote only for rows with role `USER`; show loading/empty/error states.
-- [ ] Test: promote hidden/last-disabled for ADMIN rows; calling promote invokes the handler with the target id; empty/error states render.
+- [x] Implement `use_admin_users` exposing `{ users, loading, error, refetch, promote, promotingId }` backed by `user_service`.
+- [x] `UserTable` receives `{ users, onPromote, promotingId }` and lists username, email, and role.
+- [x] Offer promote only for rows with role `USER`; show loading/empty/error states.
+- [x] Test: promote hidden/last-disabled for ADMIN rows; calling promote invokes the handler with the target id; empty/error states render.
 
 **Done when:**
 
@@ -683,10 +683,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] `AdminDashboardPage` renders `UserTable` and promotes users via `use_admin_users`, showing `USER_PROMOTED` on success and a clear message on 403.
-- [ ] Keep the page reachable only through `RequireAdmin` (wired in T31).
-- [ ] `NotFoundPage` renders a simple dark not-found screen for unknown routes.
-- [ ] Do not render any admin entry point for non-admins (BR-14).
+- [x] `AdminDashboardPage` renders `UserTable` and promotes users via `use_admin_users`, showing `USER_PROMOTED` on success and a clear message on 403.
+- [x] Keep the page reachable only through `RequireAdmin` (wired in T31).
+- [x] `NotFoundPage` renders a simple dark not-found screen for unknown routes.
+- [x] Do not render any admin entry point for non-admins (BR-14).
 
 **Done when:**
 
@@ -706,10 +706,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Compose providers in order: `ToastContext` -> `AuthContext` -> router.
-- [ ] Declare routes exactly as in plan §4.6: `/`, `/articles/:id`, `/articles/new` (protected), `/articles/:id/edit` (protected), `/login` (guest), `/register` (guest), `/admin` (protected + admin), `*` -> `NotFoundPage`.
-- [ ] Wire the `session-expired` event to a redirect to `/login?reason=session_expired`.
-- [ ] Test: `/admin` redirects a guest and a USER to `/` or `/login`; an ADMIN reaches the dashboard; unknown route renders `NotFoundPage`.
+- [x] Compose providers in order: `ToastContext` -> `AuthContext` -> router.
+- [x] Declare routes exactly as in plan §4.6: `/`, `/articles/:id`, `/articles/new` (protected), `/articles/:id/edit` (protected), `/login` (guest), `/register` (guest), `/admin` (protected + admin), `*` -> `NotFoundPage`.
+- [x] Wire the `session-expired` event to a redirect to `/login?reason=session_expired`.
+- [x] Test: `/admin` redirects a guest and a USER to `/` or `/login`; an ADMIN reaches the dashboard; unknown route renders `NotFoundPage`.
 
 **Done when:**
 

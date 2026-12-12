@@ -15,7 +15,7 @@ const NEW_ARTICLE_CLASSES =
  */
 export default function HomePage() {
   const { session, isAuthenticated } = useAuthContext();
-  const { articles, loading, error, refetch } = useArticles();
+  const { articles, loading, error, refetch, remove } = useArticles();
 
   return (
     <section className="space-y-6">
@@ -39,6 +39,7 @@ export default function HomePage() {
         loading={loading}
         error={error}
         canManage={(article) => can_manage_article(article, session)}
+        onDelete={(article) => remove(article.id)}
         onRetry={refetch}
       />
     </section>
