@@ -3,6 +3,8 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import RequireAdmin from "../../src/components/features/admin/RequireAdmin.jsx";
+import LoginPage from "../../src/pages/LoginPage.jsx";
+import RegisterPage from "../../src/pages/RegisterPage.jsx";
 import GuestRoute from "../../src/routes/GuestRoute.jsx";
 import ProtectedRoute from "../../src/routes/ProtectedRoute.jsx";
 
@@ -187,5 +189,33 @@ describe("components/features/admin/RequireAdmin", () => {
     );
 
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
+  });
+});
+
+describe("pages/LoginPage y RegisterPage", () => {
+  it("LoginPage monta el formulario de login", () => {
+    render(
+      <MemoryRouter initialEntries={["/login"]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Identifier")).toBeInTheDocument();
+  });
+
+  it("RegisterPage monta el formulario de registro", () => {
+    render(
+      <MemoryRouter initialEntries={["/register"]}>
+        <Routes>
+          <Route path="/register" element={<RegisterPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Create account" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Username")).toBeInTheDocument();
   });
 });

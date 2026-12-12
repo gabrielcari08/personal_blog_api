@@ -546,10 +546,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] `LoginPage` renders `LoginForm` inside `GuestRoute`, reading the `reason` query param and the register confirmation from navigation state.
-- [ ] `RegisterPage` renders `RegisterForm` inside `GuestRoute`.
-- [ ] After a successful login follow the intended route when provided, otherwise go to `/` (plan §5.4).
-- [ ] Keep both pages presentational, delegating all logic to the feature components and hooks.
+- [x] `LoginPage` renders `LoginForm` inside `GuestRoute`, reading the `reason` query param and the register confirmation from navigation state.
+- [x] `RegisterPage` renders `RegisterForm` inside `GuestRoute`.
+- [x] After a successful login follow the intended route when provided, otherwise go to `/` (plan §5.4).
+- [x] Keep both pages presentational, delegating all logic to the feature components and hooks.
 
 **Done when:**
 
