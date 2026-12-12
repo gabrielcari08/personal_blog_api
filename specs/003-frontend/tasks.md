@@ -339,9 +339,9 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `ToastContext` exposing `showToast({ type, message })` and rendering a stacked toast region.
-- [ ] Implement auto-dismiss with a visible countdown-independent timeout.
-- [ ] Test: calling `showToast` renders the message; the toast disappears after the timeout; multiple toasts stack.
+- [x] Implement `ToastContext` exposing `showToast({ type, message })` and rendering a stacked toast region.
+- [x] Implement auto-dismiss with a visible countdown-independent timeout.
+- [x] Test: calling `showToast` renders the message; the toast disappears after the timeout; multiple toasts stack.
 
 **Done when:**
 
@@ -360,11 +360,11 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement the `AuthContext` provider exposing `{ session, user, isAuthenticated, isAdmin, login, register, handleSessionExpired }` (no `logout`).
-- [ ] Bootstrap the session from `storage` + `jwt` on mount; treat invalid/expired tokens as no session.
-- [ ] On `login`, store the token and set the session from decoded claims; on `register`, call the service without storing a token.
-- [ ] Subscribe to the client `session-expired` event and clear the session in `handleSessionExpired`.
-- [ ] Test: valid stored token yields an authenticated session; expired token yields no session; a session-expired event clears the session; no logout member is exposed.
+- [x] Implement the `AuthContext` provider exposing `{ session, user, isAuthenticated, isAdmin, login, register, handleSessionExpired }` (no `logout`).
+- [x] Bootstrap the session from `storage` + `jwt` on mount; treat invalid/expired tokens as no session.
+- [x] On `login`, store the token and set the session from decoded claims; on `register`, call the service without storing a token.
+- [x] Subscribe to the client `session-expired` event and clear the session in `handleSessionExpired`.
+- [x] Test: valid stored token yields an authenticated session; expired token yields no session; a session-expired event clears the session; no logout member is exposed.
 
 **Done when:**
 
