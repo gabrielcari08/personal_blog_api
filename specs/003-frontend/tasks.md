@@ -456,10 +456,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `Navbar` with public links (Home) and auth-aware links; show the New Article link only when authenticated and the Admin link only for ADMIN (BR-14).
-- [ ] Render no logout control anywhere, even when authenticated (BR-8).
-- [ ] Implement `PageContainer` providing the responsive dark shell used by all pages.
-- [ ] Test: guest sees no New Article/Admin links; USER sees New Article but not Admin; ADMIN sees both; no logout button in any state.
+- [x] Implement `Navbar` with public links (Home) and auth-aware links; show the New Article link only when authenticated and the Admin link only for ADMIN (BR-14).
+- [x] Render no logout control anywhere, even when authenticated (BR-8).
+- [x] Implement `PageContainer` providing the responsive dark shell used by all pages.
+- [x] Test: guest sees no New Article/Admin links; USER sees New Article but not Admin; ADMIN sees both; no logout button in any state.
 
 **Done when:**
 
