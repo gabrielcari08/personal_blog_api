@@ -591,10 +591,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Render the public article list via `use_articles`, with loading, empty, and error states.
-- [ ] Compute `canManage` per card using `permissions.can_manage_article` with the current session.
-- [ ] Show a New Article entry point only to authenticated users.
-- [ ] Keep the list order exactly as returned by the backend (most recent first, no client sorting, no pagination).
+- [x] Render the public article list via `use_articles`, with loading, empty, and error states.
+- [x] Compute `canManage` per card using `permissions.can_manage_article` with the current session.
+- [x] Show a New Article entry point only to authenticated users.
+- [x] Keep the list order exactly as returned by the backend (most recent first, no client sorting, no pagination).
 
 **Done when:**
 
