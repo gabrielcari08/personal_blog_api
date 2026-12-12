@@ -570,10 +570,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `use_articles` exposing `{ articles, loading, error, refetch }` calling the public list.
-- [ ] `ArticleCard` receives `{ article, canManage, onDelete }` and renders title, author label (`You`/`Author #id` via helper), and formatted creation time.
-- [ ] Hide edit/delete controls unless `canManage` is true; `ArticleList` renders `Spinner`, `EmptyState`, or the cards (BR-17).
-- [ ] Test: non-owner USER sees no controls; owner and ADMIN see both controls; empty list renders the empty state.
+- [x] Implement `use_articles` exposing `{ articles, loading, error, refetch }` calling the public list.
+- [x] `ArticleCard` receives `{ article, canManage, onDelete }` and renders title, author label (`You`/`Author #id` via helper), and formatted creation time.
+- [x] Hide edit/delete controls unless `canManage` is true; `ArticleList` renders `Spinner`, `EmptyState`, or the cards (BR-17).
+- [x] Test: non-owner USER sees no controls; owner and ADMIN see both controls; empty list renders the empty state.
 
 **Done when:**
 
