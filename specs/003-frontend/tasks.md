@@ -273,10 +273,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `register(payload)` calling `POST /users/register` and returning the created user (no token).
-- [ ] Implement `login(payload)` calling `POST /users/login` and returning `{ access_token }`.
-- [ ] Ensure both throw the normalized `ApiError` from the client and never touch React state.
-- [ ] Test with MSW: register success returns a user with `role: USER`; login success returns a token; login 401 throws an `invalid_credentials` error.
+- [x] Implement `register(payload)` calling `POST /users/register` and returning the created user (no token).
+- [x] Implement `login(payload)` calling `POST /users/login` and returning `{ access_token }`.
+- [x] Ensure both throw the normalized `ApiError` from the client and never touch React state.
+- [x] Test with MSW: register success returns a user with `role: USER`; login success returns a token; login 401 throws an `invalid_credentials` error.
 
 **Done when:**
 
@@ -295,10 +295,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `getAll()` and `getById(id)` for public reads.
-- [ ] Implement `create(payload)`, `update(id, payload)` and `remove(id)` (expects 204 for delete).
-- [ ] Ensure payloads contain only `title` and `text` (never author or time) and errors propagate as `ApiError`.
-- [ ] Test with MSW: list returns an array; getById returns one article; create/update return the article; remove resolves on 204; a 404 on getById throws `article_not_found`.
+- [x] Implement `getAll()` and `getById(id)` for public reads.
+- [x] Implement `create(payload)`, `update(id, payload)` and `remove(id)` (expects 204 for delete).
+- [x] Ensure payloads contain only `title` and `text` (never author or time) and errors propagate as `ApiError`.
+- [x] Test with MSW: list returns an array; getById returns one article; create/update return the article; remove resolves on 204; a 404 on getById throws `article_not_found`.
 
 **Done when:**
 
@@ -317,9 +317,9 @@ Conventions:
 
 **Steps:**
 
-- [ ] Implement `list()` calling `GET /users` returning the user array (documented backend dependency).
-- [ ] Implement `promote(id)` calling `PATCH /users/{id}/role` with body `{ role: "ADMIN" }` and returning the updated user.
-- [ ] Test with MSW: list returns users; promote returns the updated role; a 403 throws `forbidden`.
+- [x] Implement `list()` calling `GET /users` returning the user array (documented backend dependency).
+- [x] Implement `promote(id)` calling `PATCH /users/{id}/role` with body `{ role: "ADMIN" }` and returning the updated user.
+- [x] Test with MSW: list returns users; promote returns the updated role; a 403 throws `forbidden`.
 
 **Done when:**
 
