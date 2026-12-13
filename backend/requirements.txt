@@ -7,3 +7,5 @@ alembic
 pydantic-settings
 python-jose[cryptography]
 passlib[bcrypt]
+
+bcrypt==4.0.1 #Passlib 1.7.4 no es compatible con bcrypt >= 4.1
