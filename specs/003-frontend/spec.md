@@ -8,7 +8,7 @@ Problem solved: the backend already exposes accounts and articles, but with no v
 
 Why a single interface: keeps the product coherent — one visual language, one navigation flow, and one continuous session — instead of a set of disconnected screens.
 
-Out of scope: password recovery, email verification, logout, profile editing, comments, likes, categories/tags, search, drafts, pagination, rich text or image uploads, multi-language support, and a light theme. The visual design is **dark-theme only**.
+Out of scope: password recovery, email verification, profile editing, comments, likes, categories/tags, search, drafts, pagination, rich text or image uploads, multi-language support, and a light theme. The visual design is **dark-theme only**.
 
 ## 2. Use Cases & User Flow
 
@@ -48,7 +48,15 @@ Why no auto-login: confirms the user knows their credentials and that the accoun
 2. User provides an identifier (email **or** username) plus password.
 3. System validates the credentials against the backend.
 4. On success, the authenticated session begins and the user is taken to the blog with their role applied (personalized controls become visible).
-5. The session persists across page refreshes and across closing/reopening the browser; no logout action is offered.
+5. The session persists across page refreshes and across closing/reopening the browser until the user explicitly logs out.
+
+**Happy Path — Logout:**
+
+1. Authenticated user selects the "Log out" action in the navigation.
+2. System clears the stored session token and returns the user to the public article list.
+3. Personalized controls disappear and the guest links (Login/Register) become visible again.
+
+Why client-side logout: the backend issues stateless tokens, so clearing the token locally ends the interface session; the token itself expires on its own.
 
 **Happy Path — Create Article:**
 
@@ -115,7 +123,7 @@ Why a dedicated dashboard: centralizes the only administrative capability of thi
 *   BR-5 Toasts for action results: the outcome of create, edit, delete, and promote actions is communicated as a temporary notification (toast).
 *   BR-6 Generic login failure: an unknown identifier and a wrong password must produce the same generic message; the interface never reveals which part failed.
 *   BR-7 No auto-login after register: successful registration leads to the login form, never directly into an authenticated area.
-*   BR-8 Persistent session, no logout: once logged in, the session survives refresh and browser restart, and no logout control is offered anywhere in the interface.
+*   BR-8 Persistent session with explicit logout: once logged in, the session survives refresh and browser restart until the user logs out; an authenticated session always offers a logout control in the navigation. Logging out clears the stored token and returns to the public list.
 *   BR-9 Session expiry handling: when the session is missing, expired, or the backend responds with an authentication failure, the interface clears the session and redirects to the login form with a notice that the session expired and the user must log in again.
 *   BR-10 Ownership-aware controls: for a `USER`, editing and deletion controls are shown only on their own articles. For an `ADMIN`, these controls are shown on every article.
 *   BR-11 Direct deletion, no confirmation: deleting an article removes it right away with no confirmation dialog.
@@ -133,7 +141,7 @@ Why a dedicated dashboard: centralizes the only administrative capability of thi
 *   Title under 8 or over 20 characters is invalid. Text under 10 or over 300 characters, or empty text, is invalid.
 *   Roles are limited to `USER` and `ADMIN`; promotion in this version always means granting `ADMIN`.
 *   The article list has no pagination; the full list is shown ordered most recent first.
-*   The interface exposes no password recovery, email verification, profile editing, or logout.
+*   The interface exposes no password recovery, email verification, or profile editing.
 
 ## 4. Scenarios
 
@@ -142,7 +150,8 @@ Why a dedicated dashboard: centralizes the only administrative capability of thi
 *   Context: visitor without a session -> When: opens the blog -> Then: article list displayed most recent first with no login required.
 *   Context: visitor without a session -> When: opens a single article -> Then: title, text, author reference, and creation time displayed with no login required.
 *   Context: visitor on the registration form -> When: submits valid unique username, valid email, and valid password -> Then: success confirmation shown and redirected to the login form with no session started.
-*   Context: visitor after registering -> When: submits the registered identifier and correct password -> Then: authenticated, controls for their role become visible, and the session persists across refresh and browser restart.
+*   Context: visitor after registering -> When: submits the registered identifier and correct password -> Then: authenticated, controls for their role become visible, and the session persists across refresh and browser restart until logout.
+*   Context: authenticated session -> When: selects "Log out" -> Then: the stored token is cleared, the session ends, and the public article list is shown with guest controls.
 *   Context: authenticated user on the creation form -> When: submits a valid title and text -> Then: success toast shown and the article appears immediately in the public list.
 *   Context: authenticated author viewing their own article -> When: opens it -> Then: editing and deletion controls displayed.
 *   Context: authenticated author on the edit form for their own article -> When: submits a new valid title and text -> Then: success toast shown, article updated, authorship and creation time unchanged.

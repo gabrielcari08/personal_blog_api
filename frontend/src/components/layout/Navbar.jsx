@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useAuthContext } from "../../context/AuthContext.jsx";
 
@@ -11,11 +11,18 @@ function nav_link_classes({ isActive }) {
 }
 
 /**
- * Barra de navegación: enlaces públicos y acciones según el rol (BR-14).
- * No ofrece ningún control para cerrar sesión (BR-8).
+ * Barra de navegación: enlaces públicos, acciones según el rol (BR-14)
+ * y cierre de sesión para usuarios autenticados (BR-8).
  */
 export default function Navbar() {
-  const { isAuthenticated, isAdmin, user } = useAuthContext();
+  const { isAuthenticated, isAdmin, user, logout } = useAuthContext();
+  const navigate = useNavigate();
+
+  // Cierra la sesión y vuelve a la lista pública, sin aviso de expiración.
+  const handle_logout = () => {
+    logout();
+    navigate("/", { replace: true });
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
@@ -49,6 +56,13 @@ export default function Navbar() {
                 @{user.username}
               </span>
             ) : null}
+            <button
+              type="button"
+              onClick={handle_logout}
+              className={`${LINK_CLASSES} cursor-pointer`}
+            >
+              Log out
+            </button>
           </>
         ) : (
           <>

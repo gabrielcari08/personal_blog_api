@@ -15,7 +15,7 @@ This plan answers HOW the `spec.md` will be implemented. It respects Clean Archi
 | BR-5 Toasts for action results | `context/ToastContext.jsx`, `components/ui/Toast.jsx`, `utils/messages.js` | Single toast surface for create/edit/delete/promote. |
 | BR-6 Generic login failure | `services/auth_service.js`, `components/features/auth/LoginForm.jsx` | Any 401 from login maps to one generic message; cause never distinguished. |
 | BR-7 No auto-login after register | `pages/RegisterPage.jsx`, `hooks/use_auth.js` | On register success navigate to login with a success confirmation; no token stored. |
-| BR-8 Persistent session, no logout | `context/AuthContext.jsx`, `utils/storage.js` | Token persisted in `localStorage`; no logout control is rendered anywhere. |
+| BR-8 Persistent session with explicit logout | `context/AuthContext.jsx`, `components/layout/Navbar.jsx`, `utils/storage.js` | Token persisted in `localStorage`; an authenticated session shows a Log out action that clears the token and returns to the public list. |
 | BR-9 Session expiry handling | `api/client.js` (response interceptor), `context/AuthContext.jsx`, `routes/ProtectedRoute.jsx`, `utils/messages.js` | On 401: clear session, redirect to login with a session-expired notice and intended-route return. |
 | BR-10 Ownership-aware controls | `utils/permissions.js`, `components/features/article/ArticleCard.jsx`, `ArticleDetail.jsx` | `can_edit(article, user)` = owner OR ADMIN; controls hidden otherwise. |
 | BR-11 Direct deletion, no confirmation | `hooks/use_article.js`, `ArticleDetail.jsx` | Delete fires immediately; no `Modal` confirmation step. |
@@ -31,7 +31,7 @@ This plan answers HOW the `spec.md` will be implemented. It respects Clean Archi
 | Use case: Login | `LoginForm` -> `use_auth.login` -> `auth_service.login` -> `AuthContext` | Stores token, decodes claims, applies role. |
 | Use case: Create/Edit/Delete article | `ArticleForm`/`ArticleDetail` -> `use_article` -> `article_service` | Mutations behind `ProtectedRoute`. |
 | Use case: Admin promote | `AdminDashboardPage` -> `UserTable` -> `use_admin_users` -> `user_service.promote` | Behind `RequireAdmin`; consumes the users list endpoint. |
-| Explicit non-goals | No logout, no recovery, no theme toggle, no pagination controls, no comments/likes/tags | Documented to avoid accidental introduction. |
+| Explicit non-goals | No recovery, no theme toggle, no pagination controls, no comments/likes/tags | Documented to avoid accidental introduction. |
 
 ## 2. Folder and File Structure
 
@@ -57,7 +57,7 @@ frontend/
     │   ├── article_service.js         # getAll(), getById(), create(), update(), remove()
     │   └── user_service.js            # list(), promote()
     ├── context/
-    │   ├── AuthContext.jsx            # session lifecycle, current user, expiry handling (no logout)
+    │   ├── AuthContext.jsx            # session lifecycle, current user, expiry handling, logout
     │   └── ToastContext.jsx           # toast queue provider + renderer
     ├── hooks/
     │   ├── use_auth.js                # register/login actions + auth state selectors
@@ -76,7 +76,7 @@ frontend/
     │   │   ├── Toast.jsx
     │   │   └── Modal.jsx              # generic (not used for delete confirmation)
     │   ├── layout/
-    │   │   ├── Navbar.jsx             # public links + auth-aware actions (no logout)
+    │   │   ├── Navbar.jsx             # public links + auth-aware actions + logout
     │   │   └── PageContainer.jsx
     │   └── features/
     │       ├── auth/
@@ -154,7 +154,7 @@ Invariants:
 
 - A session is considered valid only while `access_token` exists and `expires_at` is in the future.
 - The session never exposes or stores the password.
-- No logout mutation exists; the only ways a session ends are token expiry or a backend 401.
+- The only ways a session ends are token expiry, a backend 401, or an explicit `logout()` call.
 
 ### 3.2 View models
 
@@ -242,7 +242,7 @@ All service functions throw a normalized `ApiError`; none touch React state.
 
 ### 4.4 Context contracts
 
-- `AuthContext` value: `{ session, user, isAuthenticated, isAdmin, login(payload), register(payload), handleSessionExpired() }`. **No `logout`.**
+- `AuthContext` value: `{ session, user, isAuthenticated, isAdmin, login(payload), register(payload), handleSessionExpired(), logout() }`. `logout()` clears the stored token and the in-memory session; navigation stays in the consuming component (`Navbar`).
 - `ToastContext` value: `{ showToast({ type, message }) }`; renders a stacked toast region.
 
 ### 4.5 Hook contracts
@@ -488,8 +488,8 @@ FUNCTION author_label(article, session):
 2. **Axios instance with interceptors as the single HTTP boundary (`api/client.js`).**
    Chosen because token attachment, 401 handling, and error normalization belong in one place, matching the `AGENT.md` service/infrastructure layer. Discarded: raw `fetch` scattered per service (repeats header/error logic) and a state library's built-in fetcher (couples transport to view state, harder to test in isolation).
 
-3. **Token persisted in `localStorage`, no logout.**
-   Chosen to satisfy BR-8 literally: the session must survive refresh and browser restart, and the spec forbids a logout control. Discarded: `sessionStorage` (does not survive browser restart, violates BR-8), in-memory only (lost on refresh), and httpOnly cookies (the backend issues a bearer token in the response body, not a cookie, so this would require backend changes).
+3. **Token persisted in `localStorage` with an explicit client-side logout.**
+   Chosen to satisfy BR-8: the session must survive refresh and browser restart until the user logs out. Logout removes the token locally and returns to the public list; the backend keeps its stateless JWT until expiry. Discarded: `sessionStorage` (does not survive browser restart, violates BR-8), in-memory only (lost on refresh), httpOnly cookies (the backend issues a bearer token in the response body, not a cookie, so this would require backend changes), and server-side token revocation (a new backend surface not required for this version).
 
 4. **Identity derived by decoding the JWT claims client-side, not a new profile endpoint.**
    Chosen because the login token already carries `user_id`, `username`, and `role`, so the ownership/role logic (BR-10, BR-14) needs no extra request. Discarded: adding a `GET /me` endpoint (new backend surface not in scope) and re-fetching the user after login (redundant round-trip).
@@ -516,7 +516,7 @@ FUNCTION author_label(article, session):
     Chosen because BR-14 and the promote flow require selecting an existing user, but the current backend specs expose no users-list route. The plan defines `user_service.list()` against `GET /api/v1/users`; this route must be added to the backend before the dashboard is functional. Discarded: promote-by-id free text (poor UX and requires the admin to know internal ids) and client-side user inventory (impossible; the frontend has no user directory).
 
 12. **Forced re-login after promotion; admin controls appear only after a fresh login.**
-    Because the role lives inside the signed token and no logout/refresh-token exists, a user promoted during an active session keeps the old `role` claim until expiry or a new login. The plan documents this as a known limitation rather than adding logout/refresh machinery the spec forbids. Discarded: client-side role override (would desync from the backend's authoritative token) and silent token refresh (no refresh endpoint exists).
+    Because the role lives inside the signed token and no refresh-token exists, a user promoted during an active session keeps the old `role` claim until expiry or a new login. An explicit logout is available but does not change the claim by itself. The plan documents this as a known limitation rather than adding refresh machinery. Discarded: client-side role override (would desync from the backend's authoritative token) and silent token refresh (no refresh endpoint exists).
 
 13. **Centralized literal copy in `utils/messages.js`.**
     Chosen so the previously undefined success and session-expired texts live in one place and stay consistent. Discarded: inline strings per component (drift and translation pain) and a full i18n framework (overkill; the spec is single-language and out of scope).
@@ -547,7 +547,7 @@ Aligned with the `AGENT.md` Definition of Done (linters/formatters clean, tests 
   `LoginForm` blocks submit when empty, shows inline generic message on 401, calls `login` once. `RegisterForm` mirrors backend rules, shows duplicate errors inline, navigates to login on success with no token stored. `ArticleForm` shows exact title/text messages and never renders author/time fields. `ArticleCard` hides edit/delete for non-owner USER and shows them for owner and ADMIN. `UserTable` disables/hides promote for rows already `ADMIN`.
 
 - **Integration — flows (`tests/integration/*.test.jsx`):**
-  `auth_flow`: register -> redirected to login with confirmation -> login -> session persisted in `localStorage` -> survives a simulated reload -> a 401 response clears the session and redirects to login with the session-expired notice. `article_crud`: public list renders (no token) -> create appears -> edit updates -> delete removes without any confirmation dialog and a success toast shows. `admin_promote`: non-admin is redirected away from `/admin` and sees no entry point; admin lists users and promotes a `USER`, seeing the role update and a toast.
+  `auth_flow`: register -> redirected to login with confirmation -> login -> session persisted in `localStorage` -> survives a simulated reload -> an explicit logout clears the token and returns to the public list -> a 401 response clears the session and redirects to login with the session-expired notice. `article_crud`: public list renders (no token) -> create appears -> edit updates -> delete removes without any confirmation dialog and a success toast shows. `admin_promote`: non-admin is redirected away from `/admin` and sees no entry point; admin lists users and promotes a `USER`, seeing the role update and a toast.
 
 - **Security and regression:**
-  Assert no logout control exists anywhere; assert author/time are never sent in create/update payloads (extra fields ignored); assert expired/invalid token triggers exactly one redirect to login; assert a 403 on a direct edit/delete URL shows a permission error and leaves data unchanged; linters and formatters pass with zero errors before merge.
+  Assert the Log out control appears only for authenticated users, clears the token/session, and returns to the public list without a session-expired notice; assert author/time are never sent in create/update payloads (extra fields ignored); assert expired/invalid token triggers exactly one redirect to login; assert a 403 on a direct edit/delete URL shows a permission error and leaves data unchanged; linters and formatters pass with zero errors before merge.

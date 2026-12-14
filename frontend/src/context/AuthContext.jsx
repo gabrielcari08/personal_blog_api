@@ -60,19 +60,20 @@ function read_stored_session() {
 }
 
 /**
- * Provee el estado de sesión, login/registro y manejo de expiración (sin logout).
+ * Provee el estado de sesión, login/registro, cierre de sesión y expiración.
  * @param {{ children: import("react").ReactNode }} props
  */
 export function AuthProvider({ children }) {
   const [session, set_session] = useState(() => read_stored_session());
 
-  const handleSessionExpired = useCallback(() => {
+  // Cierra la sesión local: borra el token persistido y el estado en memoria.
+  const logout = useCallback(() => {
     clear_token();
     set_session(null);
   }, []);
 
   // El cliente HTTP avisa cuando un 401 cierra la sesión.
-  useEffect(() => onSessionExpired(handleSessionExpired), [handleSessionExpired]);
+  useEffect(() => onSessionExpired(logout), [logout]);
 
   const login = useCallback(async (payload) => {
     const result = await auth_service.login(payload);
@@ -110,9 +111,10 @@ export function AuthProvider({ children }) {
       isAdmin: session?.role === "ADMIN",
       login,
       register,
-      handleSessionExpired,
+      handleSessionExpired: logout,
+      logout,
     }),
-    [session, login, register, handleSessionExpired],
+    [session, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -349,7 +349,7 @@ Conventions:
 
 ---
 
-## T16 — Auth context: session lifecycle (no logout)
+## T16 — Auth context: session lifecycle and logout
 
 **Covers:** BR-8, BR-9, plan §4.4, plan §5.1/§5.3, plan §6 (Decision 3, 4, 12).
 
@@ -360,11 +360,13 @@ Conventions:
 
 **Steps:**
 
-- [x] Implement the `AuthContext` provider exposing `{ session, user, isAuthenticated, isAdmin, login, register, handleSessionExpired }` (no `logout`).
+- [x] Implement the `AuthContext` provider exposing `{ session, user, isAuthenticated, isAdmin, login, register, handleSessionExpired, logout }`.
 - [x] Bootstrap the session from `storage` + `jwt` on mount; treat invalid/expired tokens as no session.
 - [x] On `login`, store the token and set the session from decoded claims; on `register`, call the service without storing a token.
 - [x] Subscribe to the client `session-expired` event and clear the session in `handleSessionExpired`.
-- [x] Test: valid stored token yields an authenticated session; expired token yields no session; a session-expired event clears the session; no logout member is exposed.
+- [x] Implement `logout()` to clear the stored token and the in-memory session; navigation stays in the consuming component.
+- [x] Test: valid stored token yields an authenticated session; expired token yields no session; a session-expired event clears the session.
+- [x] Test: `logout` clears the stored token and the session.
 
 **Done when:**
 
@@ -446,7 +448,7 @@ Conventions:
 
 ## T20 — Layout: Navbar and PageContainer
 
-**Covers:** BR-14 (hidden admin entry), BR-15, BR-16, plan §2, plan §4.6.
+**Covers:** BR-8 (logout), BR-14 (hidden admin entry), BR-15, BR-16, plan §2, plan §4.6.
 
 **Files:**
 
@@ -457,9 +459,9 @@ Conventions:
 **Steps:**
 
 - [x] Implement `Navbar` with public links (Home) and auth-aware links; show the New Article link only when authenticated and the Admin link only for ADMIN (BR-14).
-- [x] Render no logout control anywhere, even when authenticated (BR-8).
+- [x] Render a Log out action only when authenticated (BR-8); clicking it calls `logout` and navigates to `/`.
 - [x] Implement `PageContainer` providing the responsive dark shell used by all pages.
-- [x] Test: guest sees no New Article/Admin links; USER sees New Article but not Admin; ADMIN sees both; no logout button in any state.
+- [x] Test: guest sees no New Article/Admin links and no logout action; USER sees New Article but not Admin; ADMIN sees both; authenticated users see Log out and clicking it logs out and returns to Home.
 
 **Done when:**
 
@@ -728,10 +730,10 @@ Conventions:
 
 **Steps:**
 
-- [ ] Add MSW handlers for register, login, and the 401 session case.
-- [ ] Test the flow: register -> redirected to login with `REGISTER_SUCCESS` -> login succeeds -> session persisted in `localStorage`.
-- [ ] Simulate a reload and assert the session survives; then simulate a 401 and assert the session clears and redirects to login with `SESSION_EXPIRED`.
-- [ ] Assert no logout control exists at any step.
+- [x] Add MSW handlers for register, login, and the 401 session case.
+- [x] Test the flow: register -> redirected to login with `REGISTER_SUCCESS` -> login succeeds -> session persisted in `localStorage`.
+- [x] Simulate a reload and assert the session survives; then simulate a 401 and assert the session clears and redirects to login with `SESSION_EXPIRED`.
+- [x] Test logout: clicking Log out clears the token and session, returns to the public list, and shows guest links without a session-expired notice.
 
 **Done when:**
 
@@ -794,9 +796,34 @@ Conventions:
 - [x] Run `npm run lint` and `npm run format -- --check` with zero errors.
 - [x] Run the full suite: `npm run test -- --run` passes (unit + component + integration).
 - [x] Run `npm run build` successfully.
-- [ ] Manually verify: public list needs no session and is most-recent-first with no pagination; author/time are never sent; a non-owner USER gets a 403 on direct edit/delete; an ADMIN manages any article and promotes users; a deleted article disappears; no logout control exists; the theme is dark-only and responsive.
+- [ ] Manually verify: public list needs no session and is most-recent-first with no pagination; author/time are never sent; a non-owner USER gets a 403 on direct edit/delete; an ADMIN manages any article and promotes users; a deleted article disappears; the Log out control works and returns to Home; the theme is dark-only and responsive.
 - [x] Confirm `spec.md`, `plan.md`, and `tasks.md` are consistent with delivered behavior.
 
 **Done when:**
 
 - `npm run lint` and `npm run test -- --run` pass with zero errors and `npm run build` succeeds.
+
+---
+
+## T36 — Logout
+
+**Covers:** BR-8, plan §3.1, plan §4.4, plan §6 (Decision 3), spec Logout flow.
+
+**Files:**
+
+- Modify `frontend/src/context/AuthContext.jsx`
+- Modify `frontend/src/components/layout/Navbar.jsx`
+- Modify `frontend/tests/component/AuthContext.test.jsx`
+- Modify `frontend/tests/component/Navbar.test.jsx`
+- Modify `frontend/tests/integration/auth_flow.test.jsx`
+
+**Steps:**
+
+- [x] Add `logout()` to `AuthContext`: clear the stored token and the in-memory session, and expose it in the context value.
+- [x] Add an accessible "Log out" button in `Navbar` for authenticated sessions only (visible on mobile and desktop); on click call `logout()` and navigate to `/` with `replace`, with no toast.
+- [x] Test: `logout` clears token and session; the navbar shows the action only when authenticated; the integration flow logs out, clears the token, returns to Home, and shows guest links without a session-expired notice.
+- [x] Run `npm run format`, `npm run lint`, `npm run test -- --run`, and `npm run build` with zero errors.
+
+**Done when:**
+
+- All logout tests and the full suite pass with zero errors.

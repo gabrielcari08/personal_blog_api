@@ -38,7 +38,6 @@ function Probe() {
       <span data-testid="auth">{auth.isAuthenticated ? "yes" : "no"}</span>
       <span data-testid="admin">{auth.isAdmin ? "yes" : "no"}</span>
       <span data-testid="username">{auth.session?.username ?? ""}</span>
-      <span data-testid="has-logout">{String("logout" in auth)}</span>
       <button
         type="button"
         onClick={() => {
@@ -46,6 +45,9 @@ function Probe() {
         }}
       >
         login
+      </button>
+      <button type="button" onClick={() => auth.logout()}>
+        logout
       </button>
     </div>
   );
@@ -110,10 +112,17 @@ describe("context/AuthContext", () => {
     expect(get_token()).toBeNull();
   });
 
-  it("no expone un miembro logout", () => {
-    render_provider();
+  it("logout limpia el token guardado y la sesión", () => {
+    set_token(valid_token());
 
-    expect(screen.getByTestId("has-logout")).toHaveTextContent("false");
+    render_provider();
+    expect(screen.getByTestId("auth")).toHaveTextContent("yes");
+
+    fireEvent.click(screen.getByRole("button", { name: "logout" }));
+
+    expect(screen.getByTestId("auth")).toHaveTextContent("no");
+    expect(screen.getByTestId("username")).toHaveTextContent("");
+    expect(get_token()).toBeNull();
   });
 
   it("login guarda el token y crea la sesión desde los claims", async () => {

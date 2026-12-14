@@ -24,10 +24,10 @@ function render_app(initial_entry = "/") {
   );
 }
 
-function expect_no_logout() {
-  expect(screen.queryByRole("button", { name: /log\s?out|sign out/i })).not.toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: /log\s?out|sign out/i })).not.toBeInTheDocument();
-  expect(screen.queryByText(/log\s?out|sign out/i)).not.toBeInTheDocument();
+function expect_guest_navbar() {
+  expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Register" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /log\s?out/i })).not.toBeInTheDocument();
 }
 
 beforeEach(() => {
@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe("integration/auth_flow", () => {
-  it("registro, login, recarga y expiración de sesión sin logout", async () => {
+  it("registro, login, recarga, logout y expiración de sesión", async () => {
     const user = userEvent.setup();
     const { unmount } = render_app("/register");
 
@@ -51,7 +51,7 @@ describe("integration/auth_flow", () => {
 
     expect(await screen.findByText(REGISTER_SUCCESS)).toBeInTheDocument();
     expect(get_token()).toBeNull();
-    expect_no_logout();
+    expect_guest_navbar();
 
     // 2. Login -> sesión persistida en localStorage y vuelta a la lista.
     await user.type(screen.getByLabelText("Identifier"), "author01");
@@ -61,7 +61,7 @@ describe("integration/auth_flow", () => {
     expect(await screen.findByText("No articles yet")).toBeInTheDocument();
     expect(get_token()).not.toBeNull();
     expect(screen.getByText("@author01")).toBeInTheDocument();
-    expect_no_logout();
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
 
     // 3. Recarga simulada: la sesión sobrevive leyendo el token guardado.
     unmount();
@@ -69,9 +69,26 @@ describe("integration/auth_flow", () => {
 
     expect(await screen.findByText("No articles yet")).toBeInTheDocument();
     expect(screen.getByText("@author01")).toBeInTheDocument();
-    expect_no_logout();
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
 
-    // 4. Un 401 fuera del login limpia la sesión y redirige con aviso.
+    // 4. Logout explícito: borra el token, vuelve a Home y muestra la navbar de invitado.
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+
+    expect(get_token()).toBeNull();
+    expect(screen.queryByText("@author01")).not.toBeInTheDocument();
+    expect_guest_navbar();
+    expect(screen.queryByText(SESSION_EXPIRED)).not.toBeInTheDocument();
+
+    // 5. Nuevo login para poder probar la expiración de sesión por 401.
+    await user.click(screen.getByRole("link", { name: "Login" }));
+    await user.type(screen.getByLabelText("Identifier"), "author01");
+    await user.type(screen.getByLabelText("Password"), "secret12");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+
+    expect(await screen.findByText("No articles yet")).toBeInTheDocument();
+    expect(get_token()).not.toBeNull();
+
+    // 6. Un 401 fuera del login limpia la sesión y redirige con aviso.
     server.use(session_expired_handler);
 
     await act(async () => {
@@ -83,6 +100,6 @@ describe("integration/auth_flow", () => {
     );
     expect(screen.getByText(SESSION_EXPIRED)).toBeInTheDocument();
     expect(get_token()).toBeNull();
-    expect_no_logout();
+    expect_guest_navbar();
   });
 });
