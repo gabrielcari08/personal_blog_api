@@ -1,7 +1,10 @@
 """Punto de entrada HTTP (app FastAPI, rutas y mapeo de errores)."""
 
+import os
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.domain.exceptions.article_exceptions import (
@@ -21,6 +24,20 @@ from app.entrypoints.api.v1.routes.article_router import router as article_route
 from app.entrypoints.api.v1.routes.user_router import router as user_router
 
 app = FastAPI(title='Personal Blog API', description='API for the Personal Blog')
+
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CORS_ORIGINS', 'http://localhost:5173').split(',')
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allow_headers=['Authorization', 'Content-Type'],
+)
 
 app.include_router(user_router, prefix='/api/v1')
 app.include_router(article_router, prefix='/api/v1')
@@ -119,3 +136,8 @@ def article_forbidden_handler(request: Request, error: ArticleForbiddenException
 @app.get('/')
 def root():
     return {'message': 'Personal Blog is running'}
+
+
+@app.get('/health')
+def health():
+    return {'status': 'ok'}
