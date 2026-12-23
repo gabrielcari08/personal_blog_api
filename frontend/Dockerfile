@@ -1,24 +1,53 @@
 # ==============================================================================
-# FRONTEND (desarrollo) — Vite + React + Tailwind CSS v4
-# Contenedor orientado a desarrollo con recarga en caliente (hot reload).
+# FRONTEND — Vite + React + Tailwind CSS v4
+# Etapas: deps -> dev (docker-compose) / build -> production (nginx estatico)
 # ==============================================================================
 
-FROM node:22-alpine
+# Dependencias reproducibles compartidas por las etapas de desarrollo y build.
+FROM node:22-alpine AS deps
 
-# Directorio de trabajo.
 WORKDIR /app
 
-# Dependencias: se copian primero para aprovechar la caché de capas.
 COPY package.json package-lock.json ./
 
-# Instalación reproducible de dependencias.
 RUN npm ci
 
-# Código fuente. En compose se sobreescribe con un bind mount.
+# ==============================================================================
+# ETAPA DE DESARROLLO (hot reload; usada por docker-compose con target: dev)
+# ==============================================================================
+FROM deps AS dev
+
+WORKDIR /app
+
 COPY . .
 
-# Puerto del servidor de desarrollo de Vite.
 EXPOSE 5173
 
-# --host 0.0.0.0 expone el servidor fuera del contenedor.
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+
+# ==============================================================================
+# ETAPA DE BUILD DE PRODUCCION
+# ==============================================================================
+FROM deps AS build
+
+WORKDIR /app
+
+# URL absoluta del backend inyectada en tiempo de build (Vite la incrusta).
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+COPY . .
+
+RUN npm run build
+
+# ==============================================================================
+# ETAPA DE PRODUCCION: nginx sirviendo el bundle con fallback SPA
+# ==============================================================================
+FROM nginx:1.27-alpine AS production
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

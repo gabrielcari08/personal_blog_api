@@ -65,6 +65,7 @@ services:
   frontend:
     build:
       context: ./frontend
+      target: dev
 
     restart: unless-stopped
 
