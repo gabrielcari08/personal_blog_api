@@ -31,12 +31,18 @@ from app.infrastructure.repositories.postgres_user_repository import (
 from app.infrastructure.services.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.services.jwt_token_service import JwtTokenService
 
-# URL de base de datos (en contenedor la provee compose; local usa el respaldo).
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql+psycopg2://postgres:postgres@localhost:5432/blog_db"
-)
+# URL de base de datos obligatoria (sin respaldo local silencioso en produccion).
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is required.")
 
-engine = create_engine(DATABASE_URL)
+# Normaliza URLs de hosting (postgres:// o postgresql://) al driver psycopg2.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 bearer_scheme = HTTPBearer(auto_error=False)
