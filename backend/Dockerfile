@@ -46,12 +46,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Se copian las dependencias instaladas desde el builder.
 COPY --from=builder /install /usr/local
 
-# Se copia la aplicación.
+# Se copia la aplicación y los archivos de migraciones.
 COPY ./app /app/app
+COPY ./alembic.ini /app/alembic.ini
+COPY ./alembic /app/alembic
 
 # Puerto.
 EXPOSE 8000
 
-# Comando que Docker ejecuta cuando se inicia el contendeor
-# Puede modificarse según la estructura del proyecto.
-CMD ["uvicorn", "app.entrypoints.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Arranque de producción: migra, crea el admin inicial y levanta uvicorn
+# respetando el puerto que provea el hosting (PORT, por defecto 8000).
+CMD ["sh", "-c", "alembic upgrade head && python -m app.infrastructure.db.seeds.run_admin_seed && exec uvicorn app.entrypoints.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
