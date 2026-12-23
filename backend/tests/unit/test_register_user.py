@@ -44,6 +44,10 @@ class InMemoryUserRepository(UserRepository):
             return self.get_by_email_normalized(identifier.strip().lower())
         return self.get_by_username(identifier)
 
+    def list_all(self) -> list[User]:
+        """Lista los usuarios ordenados por id."""
+        return [self._by_id[user_id] for user_id in sorted(self._by_id)]
+
     def save(self, user: User) -> User:
         """Guarda asignando un id serial e indexando por username y correo."""
         from dataclasses import replace

@@ -14,6 +14,7 @@ from app.application.use_cases.article.delete_article import DeleteArticle
 from app.application.use_cases.article.get_article import GetArticle
 from app.application.use_cases.article.list_articles import ListArticles
 from app.application.use_cases.article.update_article import UpdateArticle
+from app.application.use_cases.user.list_users import ListUsers
 from app.application.use_cases.user.login_user import LoginUser
 from app.application.use_cases.user.promote_user import PromoteUser
 from app.application.use_cases.user.register_user import RegisterUser
@@ -94,6 +95,13 @@ def get_promote_user(
 ) -> PromoteUser:
     """Construye el caso de uso de promocion."""
     return PromoteUser(repository=repository)
+
+
+def get_list_users(
+    repository: UserRepository = Depends(get_user_repository),
+) -> ListUsers:
+    """Construye el caso de uso de listado de usuarios."""
+    return ListUsers(repository=repository)
 
 
 def get_article_repository(session: Session = Depends(get_db)) -> ArticleRepository:

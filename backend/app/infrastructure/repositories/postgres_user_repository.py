@@ -51,6 +51,13 @@ class PostgresUserRepository(UserRepository):
             return self.get_by_email_normalized(identifier.strip().lower())
         return self.get_by_username(identifier)
 
+    def list_all(self) -> list[User]:
+        """Lista todos los usuarios ordenados por id ascendente."""
+        models = (
+            self._session.query(UserModel).order_by(UserModel.id.asc()).all()
+        )
+        return [self._to_entity(model) for model in models]
+
     def save(self, user: User) -> User:
         """Guarda un usuario nuevo (traduce UNIQUE a excepciones de dominio)."""
         model = UserModel(

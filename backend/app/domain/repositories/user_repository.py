@@ -30,6 +30,11 @@ class UserRepository(ABC):
         """Resuelve login: con @ va por correo (recorte+minusculas), si no por username exacto."""
         raise NotImplementedError
 
+    @abstractmethod
+    def list_all(self) -> list[User]:
+        """Lista todos los usuarios ordenados por su identificador."""
+        raise NotImplementedError
+
     # Metodos de persistencia y modificación.
     @abstractmethod
     def save(self, user: User) -> User:

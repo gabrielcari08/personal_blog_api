@@ -7,12 +7,15 @@ from app.application.dtos.user_dtos import (
     LoginOutput,
     PromoteInput,
     RegisterInput,
+    UserOutput,
 )
+from app.application.use_cases.user.list_users import ListUsers
 from app.application.use_cases.user.login_user import LoginUser
 from app.application.use_cases.user.promote_user import PromoteUser
 from app.application.use_cases.user.register_user import RegisterUser
 from app.domain.entities.user import User
 from app.entrypoints.api.v1.dependencies import (
+    get_list_users,
     get_login_user,
     get_promote_user,
     get_register_user,
@@ -47,6 +50,15 @@ def login(
     
     # Retorna el DTO con el token.
     return use_case.execute(data) 
+
+
+@router.get("", response_model=list[UserOutput])
+def list_users(
+    admin: User = Depends(require_admin),
+    use_case: ListUsers = Depends(get_list_users),
+) -> list[UserOutput]:
+    """Lista todos los usuarios (solo ADMIN)."""
+    return use_case.execute(requester=admin)
 
 
 @router.patch("/{user_id}/role")
