@@ -33,6 +33,7 @@ FROM deps AS build
 WORKDIR /app
 
 # URL absoluta del backend inyectada en tiempo de build (Vite la incrusta).
+# Ejemplo: --build-arg VITE_API_BASE_URL=https://tu-backend.onrender.com/api/v1
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 
