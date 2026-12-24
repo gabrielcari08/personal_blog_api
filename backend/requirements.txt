@@ -1,7 +1,7 @@
 fastapi
 uvicorn[standard]
 sqlalchemy
-psycopg2-binary>=2.9.9
+psycopg[binary]
 email-validator>=2.0.0
 alembic
 pydantic-settings
