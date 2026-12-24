@@ -26,7 +26,7 @@ from app.entrypoints.api.v1.routes.user_router import router as user_router
 app = FastAPI(title='Personal Blog API', description='API for the Personal Blog')
 
 CORS_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip('/')
     for origin in os.getenv('CORS_ORIGINS', 'http://localhost:5173').split(',')
     if origin.strip()
 ]
@@ -35,8 +35,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
     allow_credentials=False,
-    allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allow_headers=['Authorization', 'Content-Type'],
+    allow_methods=['*'],
+    allow_headers=['*'],
 )
 
 app.include_router(user_router, prefix='/api/v1')
